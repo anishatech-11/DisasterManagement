@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disaster Preparedness & Response Education</title>
+<style>
+/* ==== BACKGROUND ==== */
+#disasterBg { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; background:#001f3f; }
+.floating-shapes { position: fixed; width: 100%; height: 100%; top:0; left:0; overflow:hidden; z-index:1; pointer-events:none; }
+.shape { position:absolute; width:60px; height:60px; background: rgba(255,255,255,0.1); border-radius:50%; animation:floatShape 20s linear infinite; }
+.shape:nth-child(1){left:10%; animation-duration:18s;}
+.shape:nth-child(2){left:30%; animation-duration:22s;}
+.shape:nth-child(3){left:60%; animation-duration:20s;}
+.shape:nth-child(4){left:80%; animation-duration:25s;}
+@keyframes floatShape{0%{transform:translateY(100vh) rotate(0deg);}100%{transform:translateY(-100vh) rotate(360deg);}}
+
+/* ==== GENERAL ==== */
+body{font-family:Arial,sans-serif;margin:0;position:relative;z-index:2;color:white;}
+#mainContent{position:relative; z-index:2;}
+header, footer{text-align:center;padding:10px;background:#004080;color:white;}
+nav ul{display:flex;justify-content:center;list-style:none;padding:0;margin:0;background:#0066cc;}
+nav ul li{margin:0 15px;}
+nav ul li a{color:white;text-decoration:none;padding:10px 15px;display:block;transition: background 0.3s;}
+nav ul li a:hover{background:#004080;border-radius:5px;}
+.sos-button {
+    background: #dc3545;
+    color: white;
+    font-weight: bold;
+    border-radius: 5px;
+    animation: sosPulse 1.5s infinite;
+}
+@keyframes sosPulse {
+    0% { transform: scale(1); box-shadow: 0 0 5px rgba(255, 0, 0, 0.5); }
+    50% { transform: scale(1.1); box-shadow: 0 0 20px rgba(255, 0, 0, 0.9); }
+    100% { transform: scale(1); box-shadow: 0 0 5px rgba(255, 0, 0, 0.5); }
+}
+
+/* ==== MODULE CARDS ==== */
+.card-container{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin:20px;}
+.card{padding:20px;border-radius:10px;color:white;cursor:pointer;width:200px;text-align:center;transition: transform 0.3s, box-shadow 0.3s;}
+.card:hover{transform: scale(1.05);box-shadow:0 0 15px rgba(0,0,0,0.5);}
+.earthquake{background:#ff6666;}
+.flood{background:#3399ff;}
+.fire{background:#ff9933;}
+.cyclone{background:#66cc66;}
+
+/* ==== DRILL BUTTONS ==== */
+.drill-buttons{margin:20px;display:flex;justify-content:center;gap:15px;flex-wrap:wrap;}
+.drill-buttons button{padding:15px 25px;border:none;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;position:relative;overflow:hidden;color:white;transition:transform 0.3s;}
+.drill-buttons button:hover{transform:scale(1.05);}
+
+/* Fire Animation */
+.drill-buttons .fire{background:linear-gradient(45deg, red, orange);}
+.drill-buttons .fire::after{content:"";position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle, rgba(255,255,0,0.6), transparent 70%);animation:flame 1.5s infinite;}
+@keyframes flame{0%{transform:rotate(0deg) scale(1);}50%{transform:rotate(30deg) scale(1.2);}100%{transform:rotate(0deg) scale(1);}}
+
+/* Flood Animation */
+.drill-buttons .flood{background:linear-gradient(45deg,#0066ff,#00ccff);}
+.drill-buttons .flood::after{content:"";position:absolute;width:200%;height:200%;top:-100%;left:-50%;background:radial-gradient(circle, rgba(255,255,255,0.4), transparent 70%);animation:wave 3s infinite linear;}
+@keyframes wave{0%{top:-100%;}50%{top:0%;}100%{top:-100%;}}
+
+/* Cyclone Animation */
+.drill-buttons .cyclone{background:linear-gradient(45deg,#444,#888);}
+.drill-buttons .cyclone::after{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;background:conic-gradient(from 0deg, white, transparent 180deg, white);border-radius:50%;animation:spin 2s infinite linear;opacity:0.3;}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+/* Earthquake Shake */
+.drill-buttons .earthquake{background:linear-gradient(45deg,#cc0000,#ff5555);}
+.drill-buttons .earthquake:hover{animation: shake 0.5s infinite;}
+@keyframes shake{0%{transform:translate(0,0);}20%{transform:translate(-2px,2px);}40%{transform:translate(2px,-2px);}60%{transform:translate(-2px,2px);}80%{transform:translate(2px,-2px);}100%{transform:translate(0,0);}}
+
+/* New push animation for all drill buttons */
+.drill-buttons button:active {
+  transform: scale(0.95);
+  box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+}
+
+/* ==== KBC-Style Quiz Interface ==== */
+#kbc-drill-area {
+  margin: 30px auto;
+  max-width: 700px;
+  text-align: center;
+  position: relative;
+}
+
+.kbc-info {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 10px 20px;
+  border-radius: 10px;
+  display: inline-block;
+  margin: 0 10px;
+  font-size: 1.2em;
+  font-weight: bold;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+  min-width: 150px;
+}
+
+#timerBox {
+  color: #ffcc00;
+  animation: pulse 1s infinite ease-in-out;
+}
+
+#scoreBox {
+  color: white;
+  background: linear-gradient(45deg, #004080, #0066cc);
+  animation: pulse 1s infinite ease-in-out;
+}
+
+.kbc-question-box {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8));
+  padding: 30px;
+  border-radius: 15px;
+  margin-top: 20px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+  animation: fadeInDown 0.8s ease-out;
+}
+
+.kbc-question-box h3 {
+  color: #ffcc00;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.kbc-question-box p {
+  font-size: 1.4em;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.kbc-question-box button {
+  display: block;
+  width: 90%;
+  margin: 10px auto;
+  padding: 15px;
+  font-size: 1.1em;
+  font-weight: bold;
+  color: white;
+  background: rgba(0, 0, 0, 0.6);
+  border: 2px solid #ffcc00;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.kbc-question-box button:hover {
+  transform: scale(1.05);
+  background: rgba(0, 0, 0, 0.8);
+  box-shadow: 0 8px 15px rgba(255, 255, 255, 0.1);
+}
+
+/* Animations for KBC style */
+@keyframes fadeInDown {
+  0% { opacity: 0; transform: translateY(-20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Correct/Incorrect Answer Animation */
+.kbc-question-box button.correct {
+  background: #28a745;
+  border-color: #28a745;
+  animation: pulseCorrect 0.5s ease-in-out;
+}
+.kbc-question-box button.incorrect {
+  background: #dc3545;
+  border-color: #dc3545;
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes pulseCorrect {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+
+/* ==== DRILL AREA ==== */
+#scoreBox,#timerBox{margin-top:10px;font-weight:bold;display:inline-block;padding:8px;border-radius:8px;}
+#timerBox{color:yellow;animation:pulse 2s infinite ease-in-out;}
+#scoreBox{color:white;background:#004080;animation:pulse 2s infinite ease-in-out;}
+#leaderboard{margin:30px auto;max-width:500px;background:#012;padding:20px;border-radius:12px;box-shadow:0 0 10px rgba(255,255,255,0.3);}
+#leaderboard h3{margin-bottom:10px;}
+#leaderboard ol{text-align:left;}
+
+/* Question Box Animation */
+#drill-steps {
+  background: rgba(0,0,0,0.3);
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+  animation: fadeInShake 0.5s ease-in-out;
+}
+@keyframes fadeInShake {
+  0% { opacity: 0; transform: scale(0.95) translateX(-5px); }
+  100% { opacity: 1; transform: scale(1) translateX(0); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ==== MODALS ==== */
+.modal{display:none;position:fixed;z-index:10000;left:0;top:0;width:100%;height:100%;background-color:rgba(0,0,0,0.6);}
+.modal-content{background:#fefefe;margin:5% auto;padding:20px;border-radius:10px;width:500px;max-height:80vh;overflow-y:auto;text-align:left;color:black;position:relative;}
+.close-btn{position:absolute;top:8px;right:12px;font-size:20px;cursor:pointer;}
+/* Updated Modal Content Styling */
+.animated-modal {
+  background: #002d5f; /* A darker, more visible background for the modal */
+  margin: 10% auto;
+  padding: 30px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  animation: modalPopIn 0.5s ease-out;
+}
+@keyframes modalPopIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* New: Input Group and Label Styling */
+.input-group {
+  position: relative;
+  margin-bottom: 25px;
+}
+.input-group input {
+  width: 90%;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid #ffcc00;
+  border-radius: 8px;
+  color: #fff; /* Ensures text is visible */
+  font-size: 1em;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.input-group input:focus {
+  outline: none;
+  border-color: #ffdb4d;
+  box-shadow: 0 0 10px #ffcc00;
+}
+.input-group label {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  color: #ffcc00;
+  transition: all 0.2s ease-out;
+  pointer-events: none;
+}
+.input-group input:focus + label,
+.input-group input:not(:placeholder-shown) + label {
+  top: -12px;
+  left: 10px;
+  font-size: 0.8em;
+  background: #002d5f;
+  padding: 0 5px;
+}
+
+/* Updated Auth Button Styling */
+.auth-buttons button {
+  padding: 12px 25px;
+  background: #FFD700; /* New, vibrant gold background */
+  color: #001f3f; /* Dark blue text for high contrast */
+  border: 1px solid #FFD700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.auth-buttons button:hover {
+    background: #ffdb4d;
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+}
+.auth-buttons button:active {
+    transform: scale(0.95);
+    background: #e6b800;
+}
+
+
+/* Header Title Animation */
+.header-title {
+  display: inline-block;
+  animation: textGlow 2s ease-in-out infinite alternate;
+  font-size: 1.5em; /* Reduced font size */
+}
+@keyframes textGlow {
+  from {
+    text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #ffcc00, 0 0 20px #ffcc00, 0 0 25px #ffcc00;
+  }
+  to {
+    text-shadow: 0 0 10px #fff, 0 0 20px #ffcc00, 0 0 30px #ffcc00, 0 0 40px #ff6600, 0 0 50px #ff6600;
+  }
+}
+/* New header styling with reduced spacing and slogan */
+header {
+  text-align: center;
+  padding: 10px;
+  background: #004080;
+  color: white;
+  padding-bottom: 15px; /* Reduced padding */
+}
+header h1 {
+  margin-bottom: 5px; /* Reduce space after the main title */
+}
+header p {
+  margin-top: 5px; /* Reduce space before the subtitle */
+  font-size: 1.0em; /* Reduced font size */
+  font-style: italic;
+  color: #ffcc00;
+  animation: sloganSlideIn 1.5s ease-out;
+}
+@keyframes sloganSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* New: Header content container with pulse animation and decreased gap */
+#header-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px; /* Decreased gap between slogan and buttons */
+  animation: headerPulse 3s infinite ease-in-out;
+}
+@keyframes headerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+/* ==== EMERGENCY CONTACT CARDS ==== */
+.contact-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:15px;margin-top:20px;}
+.contact-card{background:#004080;padding:20px;border-radius:12px;width:180px;text-align:center;transition: transform 0.5s, box-shadow 0.5s; cursor:pointer;}
+.contact-card:hover{transform: translateY(-10px) scale(1.05) rotate(-1deg); box-shadow:0 10px 20px rgba(255,255,255,0.5);}
+.contact-card h3{margin-bottom:10px; color:#ffcc00;}
+.contact-card button{margin-top:8px;padding:8px 12px;border:none;border-radius:8px;background:#ff6600;color:#fff;cursor:pointer; transition:0.3s;}
+.contact-card button:hover{background:#ffcc00; color:#001f3f;}
+
+/* Floating animation for emergency cards */
+@keyframes floatCard {
+  0% {transform: translateY(0);}
+  50% {transform: translateY(-8px);}
+  100% {transform: translateY(0);}
+}
+.contact-card{animation: floatCard 3s ease-in-out infinite;}
+
+/* New bounce animation on hover for contact cards */
+.contact-card:hover {
+  animation: bounce 0.5s ease-in-out forwards;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ==== NEWS SECTION ==== */
+.news-container {
+    margin: 30px auto;
+    max-width: 800px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+}
+.news-container h2 {
+    color: #ffcc00;
+    text-align: center;
+}
+.news-container ul {
+    list-style: none;
+    padding: 0;
+}
+.news-container li {
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    margin-bottom: 10px;
+    border-left: 5px solid #00ccff;
+    border-radius: 5px;
+    transition: transform 0.2s;
+}
+.news-container li:hover {
+    transform: translateX(5px);
+}
+.location-access-btn {
+    display: block;
+    margin: 10px auto;
+    padding: 10px 20px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.location-access-btn:hover {
+    background: #45a049;
+}
+
+
+</style>
+</head>
+<body>
+
+<canvas id="disasterBg"></canvas>
+<div class="floating-shapes"><div class="shape"></div><div class="shape"></div><div class="shape"></div><div class="shape"></div></div>
+
+<div id="mainContent">
+<header>
+  <div id="header-container">
+    <h1><span class="header-title">🛡️➕⛑️ Disaster Preparedness & Response</span></h1>
+    <p id="slogan"></p>
+  </div>
+  <div class="auth-buttons">
+    <button onclick="openLogin()">Login</button>
+    <button onclick="openSignup()">Sign Up</button>
+  </div>
+</header>
+
+<nav>
+<ul>
+  <li><a href="#modules">Modules</a></li>
+  <li><a href="#alerts">Alerts</a></li>
+  <li><a href="#drills">Virtual Drills</a></li>
+  <li><a href="#contact">Emergency Contacts</a></li>
+  <li><a href="#news">News</a></li>
+  <li><a href="#" onclick="sendSOS()" class="sos-button">🚨 SOS</a></li>
+</ul>
+</nav>
+
+<section id="modules">
+<h2>📘 Interactive Education Modules</h2>
+<div class="card-container">
+  <div class="card earthquake" onclick="openDoc('earthquake')">Earthquake Safety</div>
+  <div class="card flood" onclick="openDoc('flood')">Flood Preparedness</div>
+  <div class="card fire" onclick="openDoc('fire')">Fire Safety</div>
+  <div class="card cyclone" onclick="openDoc('cyclone')">Cyclone Response</div>
+</div>
+</section>
+
+<section id="alerts">
+<h2>⚠ Region-Specific Alerts</h2>
+<div id="alert-box">No active alerts</div>
+<button onclick="showAlert()">Check Alerts</button>
+</section>
+
+<section id="drills">
+<h2>🎮 Virtual Drills</h2>
+<p>Choose a disaster drill and practice safe decisions.</p>
+<div class="drill-buttons">
+  <button class="drill-btn fire" onclick="startDrill('fire')">🔥 Fire Drill</button>
+  <button class="drill-btn flood" onclick="startDrill('flood')">🌊 Flood Drill</button>
+  <button class="drill-btn cyclone" onclick="startDrill('cyclone')">🌪 Cyclone Drill</button>
+  <button class="drill-btn earthquake" onclick="startDrill('earthquake')">🏚 Earthquake Drill</button>
+</div>
+
+<div id="kbc-drill-area" style="display: none;">
+  <div id="scoreBox" class="kbc-info"></div>
+  <div id="timerBox" class="kbc-info"></div>
+  <div id="drill-steps" class="kbc-question-box"></div>
+</div>
+</section>
+
+<section id="news" class="news-container">
+    <h2>📰 Local News & Updates</h2>
+    <button class="location-access-btn" onclick="fetchNews()">Get My Location & News</button>
+    <ul id="news-list">
+        <li>Click "Get My Location & News" to see local updates.</li>
+    </ul>
+</section>
+
+<section id="leaderboard">
+<h3>🏆 Leaderboard</h3>
+<ol id="leaderboardList"></ol>
+</section>
+
+<section id="contact">
+<h2>📞 Emergency Contacts</h2>
+<div class="contact-grid">
+  <div class="contact-card">
+    <h3>🚓 Police</h3>
+    <p>100</p>
+    <button onclick="callNumber(100)">Call</button>
+  </div>
+  <div class="contact-card">
+    <h3>🔥 Fire</h3>
+    <p>101</p>
+    <button onclick="callNumber(101)">Call</button>
+  </div>
+  <div class="contact-card">
+    <h3>🚑 Ambulance</h3>
+    <p>102</p>
+    <button onclick="callNumber(102)">Call</button>
+  </div>
+  <div class="contact-card">
+    <h3>🌐 NDMA</h3>
+    <p>1078</p>
+    <button onclick="callNumber(1078)">Call</button>
+  </div>
+</div>
+</section>
+
+<footer>
+<p>© 2025 Govt. of Punjab | Disaster Preparedness Education Initiative</p>
+</footer>
+</div>
+
+<div id="docModal" class="modal">
+<div class="modal-content">
+  <span onclick="closeDoc()" class="close-btn">&times;</span>
+  <h2 id="doc-title"></h2>
+  <div id="doc-text"></div>
+</div>
+</div>
+
+<div id="loginModal" class="modal">
+<div class="animated-modal">
+  <span onclick="closeLogin()" class="close-btn">&times;</span>
+  <h2>Login</h2>
+  <form class="auth-form" onsubmit="handleLogin(event)">
+    <div class="input-group">
+      <input type="email" id="loginEmail" placeholder=" " required>
+      <label>Email</label>
+    </div>
+    <div class="input-group">
+      <input type="password" id="loginPassword" placeholder=" " required>
+      <label>Password</label>
+    </div>
+    <button type="submit" class="auth-btn">Login</button>
+  </form>
+</div>
+</div>
+
+<div id="signupModal" class="modal">
+<div class="animated-modal">
+  <span onclick="closeSignup()" class="close-btn">&times;</span>
+  <h2>Sign Up</h2>
+  <form class="auth-form" onsubmit="handleSignup(event)">
+    <div class="input-group">
+      <input type="text" id="signupName" placeholder=" " required>
+      <label>Name</label>
+    </div>
+    <div class="input-group">
+      <input type="email" id="signupEmail" placeholder=" " required>
+      <label>Email</label>
+    </div>
+    <div class="input-group">
+      <input type="password" id="signupPassword" placeholder=" " required>
+      <label>Password</label>
+    </div>
+    <button type="submit" class="auth-btn">Sign Up</button>
+  </form>
+</div>
+</div>
+
+<script>
+// ==== BACKGROUND ANIMATION ====
+const canvas=document.getElementById('disasterBg'); 
+const ctx=canvas.getContext('2d');
+let width=canvas.width=window.innerWidth; 
+let height=canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;});
+class RainDrop{constructor(){this.x=Math.random()*width;this.y=Math.random()*-height;this.length=Math.random()*20+10;this.speed=Math.random()*4+4;}update(){this.y+=this.speed;if(this.y>height)this.y=Math.random()*-200;}draw(){ctx.strokeStyle='rgba(173,216,230,0.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(this.x,this.y);ctx.lineTo(this.x,this.y+this.length);ctx.stroke();}}
+const rains=Array.from({length:200},()=>new RainDrop());
+function animateBg(){ctx.fillStyle='#001f3f';ctx.fillRect(0,0,width,height);rains.forEach(r=>{r.update();r.draw();});requestAnimationFrame(animateBg);}
+animateBg();
+
+// ==== MODULE CONTENT ====
+const moduleContent = {
+earthquake:[{img:"earthquake1.png", text:"Drop, Cover, and Hold during shaking."},{img:"earthquake2.png", text:"Stay away from windows and heavy furniture."},{img:"earthquake3.png", text:"Evacuate calmly after shaking stops."}],
+flood:[{img:"flood1.png", text:"Move to high ground immediately."},{img:"flood2.png", text:"Avoid driving through flood waters."},{img:"flood3.png", text:"Listen to local authorities for updates."}],
+fire:[{img:"fire1.png", text:"Follow exit signs and avoid elevators."},{img:"fire2.png", text:"Stay low to avoid smoke inhalation."},{img:"fire3.png", text:"Stop, Drop, and Roll if clothes catch fire."}],
+cyclone:[{img:"cyclone1.png", text:"Stay indoors, preferably in an interior room."},{img:"cyclone2.png", text:"Secure loose objects around your home."},{img:"cyclone3.png", text:"Follow authorities’ instructions for evacuation."}]
+};
+let currentModuleSlide=0;
+function openDoc(type){currentModuleSlide=0;showModuleSlide(type);document.getElementById('docModal').style.display='block';}
+function showModuleSlide(type){
+  const slides=moduleContent[type];const slide=slides[currentModuleSlide];
+  document.getElementById('doc-title').innerText=type.charAt(0).toUpperCase()+type.slice(1)+" Safety";
+  document.getElementById('doc-text').innerHTML=`<img src="${slide.img}" alt="Slide Image" style="max-width:100%; border-radius:10px; margin-bottom:10px;"><p>${slide.text}</p><div style="margin-top:10px; display:flex; justify-content:space-between;"><button onclick="prevSlide('${type}')" ${currentModuleSlide===0?'disabled':''}>Previous</button><button onclick="nextSlide('${type}')" ${currentModuleSlide===slides.length-1?'disabled':''}>Next</button></div>`;
+}
+function nextSlide(type){if(currentModuleSlide<moduleContent[type].length-1){currentModuleSlide++;showModuleSlide(type);}}
+function prevSlide(type){if(currentModuleSlide>0){currentModuleSlide--;showModuleSlide(type);}}
+
+// ==== ALERTS ====
+function showAlert(){ document.getElementById('alert-box').innerText="⚠ Heavy Rainfall Expected in Punjab. Stay Alert!"; }
+
+// ==== DRILL QUIZ (UPDATED) ====
+const drills = {
+  earthquake: {
+    title: "🏚 Earthquake Drill",
+    questions: [
+      { q: "What should you do first when shaking begins?", options: ["Run outside as fast as you can", "Drop, Cover, and Hold On", "Stand in a doorway"], answer: 1 },
+      { q: "After an earthquake, you smell gas. What's your next step?", options: ["Use your phone to call for help", "Turn on a flashlight to check for leaks", "Shut off the main gas valve if it's safe"], answer: 2 },
+      { q: "What's a safe item to have in your disaster kit?", options: ["Glass bottles", "A battery-powered radio", "Canned food with no can opener"], answer: 1 },
+      { q: "During the shaking, should you hide under a heavy chandelier?", options: ["Yes, it's strong and will protect you.", "No, it could fall and injure you.", "Only if it's a small chandelier."], answer: 1 },
+      { q: "After the shaking stops, what's a critical safety measure?", options: ["Immediately run back inside to check for damage", "Check yourself and others for injuries", "Go to the kitchen to get a drink of water"], answer: 1 },
+      { q: "Where is the safest place to be during an earthquake if you are indoors?", options: ["Under a sturdy table or desk", "Near a window to see what's happening", "In a hallway with no furniture"], answer: 0 }
+    ]
+  },
+  flood: {
+    title: "🌊 Flood Drill",
+    questions: [
+      { q: "Where should you go when a flood warning is issued?", options: ["Stay put and wait for rescue", "Move to the lowest floor of your building", "Evacuate to higher ground"], answer: 2 },
+      { q: "You encounter a flooded road. What should you do?", options: ["Drive through it if you have a big vehicle", "Turn around, don't drown", "Walk through to test the depth"], answer: 1 },
+      { q: "What is an important supply to have in your flood kit?", options: ["A hair dryer", "Matches", "Bottled water and non-perishable food"], answer: 2 },
+      { q: "After a flood, is it safe to drink water from the faucet?", options: ["Yes, if it looks clear.", "No, it might be contaminated.", "Only if you boil it first."], answer: 1 },
+      { q: "What is the primary danger of driving in floodwater?", options: ["Getting your car dirty", "Losing your phone signal", "Being swept away or stalling your car"], answer: 2 },
+      { q: "You receive an evacuation order. What is the most important thing to take with you?", options: ["Your entire photo album collection", "Important documents and a first-aid kit", "Your favorite video games"], answer: 1 }
+    ]
+  },
+  fire: {
+    title: "🔥 Fire Drill",
+    questions: [
+      { q: "What's the first thing to do when a fire alarm sounds?", options: ["Grab your belongings", "Feel the door with the back of your hand", "Hide in a closet"], answer: 1 },
+      { q: "Which tool is used to extinguish a small kitchen fire?", options: ["A bucket of water", "A fire extinguisher", "A fan"], answer: 1 },
+      { q: "How should you exit a smoke-filled room?", options: ["Standing up to see better", "Crawling low under the smoke", "Jumping out a window"], answer: 1 },
+      { q: "If your clothes catch fire, what's the correct action?", options: ["Run and shout for help", "Stop, Drop, and Roll", "Wave your arms to put it out"], answer: 1 },
+      { q: "Where should you meet your family after evacuating a building?", options: ["At a pre-determined safe meeting place", "At the nearest coffee shop", "In the parking lot"], answer: 0 },
+      { q: "Should you ever go back into a burning building for any reason?", options: ["Yes, to save a pet or an important item", "No, never go back inside", "Only if the fire is small"], answer: 1 }
+    ]
+  },
+  cyclone: {
+    title: "🌪 Cyclone Drill",
+    questions: [
+      { q: "During a cyclone, which part of the house is safest?", options: ["A room with large windows", "An interior room or closet", "The attic"], answer: 1 },
+      { q: "What's the purpose of securing loose objects outside your home?", options: ["To make your yard look tidy", "To prevent them from becoming dangerous projectiles", "To keep them from getting wet"], answer: 1 },
+      { q: "What's a vital part of a cyclone preparedness kit?", options: ["A large umbrella", "An extra phone battery or power bank", "A kite"], answer: 1 },
+      { q: "After the eye of a cyclone passes, the wind dies down. What should you do?", options: ["Go outside and check for damage", "Wait for the official 'all clear' from authorities", "Open all your windows to air out the house"], answer: 1 },
+      { q: "How should you store emergency food and water supplies?", options: ["On an open shelf where they are easy to access", "In a cool, dry place", "In the refrigerator"], answer: 1 },
+      { q: "Is it safe to use a gas stove during a cyclone?", options: ["Yes, if you're careful", "No, it can be a fire hazard", "Only if you open a window"], answer: 1 }
+    ]
+  }
+};
+let score = 0, step = 0, currentDrill, playerName, leaderboard = [];
+
+function startDrill(type) {
+  currentDrill = drills[type];
+  score = 0;
+  step = 0;
+  playerName = prompt("Enter your name:");
+  if (playerName) {
+    document.getElementById("kbc-drill-area").style.display = 'block';
+    showQuestion();
+  }
+}
+
+function showQuestion() {
+  const quizBox = document.getElementById("drill-steps");
+  if (step < currentDrill.questions.length) {
+    quizBox.innerHTML = `
+      <h3>${currentDrill.title}</h3>
+      <p><b>Q${step + 1}:</b> ${currentDrill.questions[step].q}</p>
+      ${currentDrill.questions[step].options.map((opt, i) => `<button onclick="checkAnswer(${i}, this)">${opt}</button>`).join("<br>")}`;
+    document.getElementById("scoreBox").innerText = `⭐ Score: ${score}`;
+  } else {
+    quizBox.innerHTML = `
+      <h3>✅ ${currentDrill.title} Completed!</h3>
+      <p>Your Score: ${score}</p>`;
+    saveToLeaderboard(playerName, score);
+  }
+}
+
+function checkAnswer(choice, button) {
+  const q = currentDrill.questions[step];
+  const buttons = document.querySelectorAll('#drill-steps button');
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (choice === q.answer) {
+    score += 10;
+    button.classList.add('correct');
+  } else {
+    score -= 5;
+    button.classList.add('incorrect');
+    buttons[q.answer].classList.add('correct');
+  }
+
+  setTimeout(() => {
+    step++;
+    showQuestion();
+  }, 1000);
+}
+
+function saveToLeaderboard(name, points) {
+  leaderboard.push({ name, points });
+  leaderboard.sort((a, b) => b.points - a.points);
+  updateLeaderboard();
+}
+
+function updateLeaderboard() {
+  const list = document.getElementById("leaderboardList");
+  list.innerHTML = "";
+  leaderboard.slice(0, 5).forEach(l => {
+    let li = document.createElement("li");
+    li.innerText = `${l.name} - ${l.points}`;
+    list.appendChild(li);
+  });
+}
+
+// ==== AUTH ====
+function openLogin(){document.getElementById('loginModal').style.display='block';}
+function closeLogin(){document.getElementById('loginModal').style.display='none';}
+function openSignup(){document.getElementById('signupModal').style.display='block';}
+function closeSignup(){document.getElementById('signupModal').style.display='none';}
+function handleLogin(e){e.preventDefault();alert("Login successful!");closeLogin();}
+function handleSignup(e){e.preventDefault();alert("Signup successful!");closeSignup();}
+
+// ==== EMERGENCY CALL ====
+function callNumber(num){window.location.href="tel:"+num;}
+
+// ==== DOC MODAL ====
+function closeDoc(){document.getElementById('docModal').style.display='none';}
+
+// ==== SLOGANS ====
+const slogans = [
+  "Stay Alert. Stay Safe.",
+  "Be Prepared, Not Scared.",
+  "Safety is Our Priority.",
+  "In a disaster, every second counts.",
+  "Preparation is key to survival.",
+  "Knowledge protects. Ignorance endangers.",
+  "Learn today, live tomorrow.",
+  "A prepared community is a strong community.",
+  "Don't wait for a disaster, prepare for it.",
+  "Your safety is in your hands."
+];
+
+function displaySlogan() {
+  const sloganElement = document.getElementById('slogan');
+  const randomIndex = Math.floor(Math.random() * slogans.length);
+  sloganElement.innerText = slogans[randomIndex];
+}
+
+// ==== EMERGENCY SOS & NEWS ====
+function sendSOS() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const mapsLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+            
+            // In a real app, you would send this to an emergency service or a trusted contact.
+            // For this example, we'll use an alert to simulate sending the message.
+            alert(`🚨 SOS: I am in an emergency at this location. Please send help!\nMy live location: ${mapsLink}`);
+        }, error => {
+            alert("Error getting your location. Please ensure location services are enabled.");
+        });
+    } else {
+        alert("Geolocation is not supported by your browser.");
+    }
+}
+
+function fetchNews() {
+    const newsList = document.getElementById('news-list');
+    newsList.innerHTML = '<li>Fetching news...</li>';
+    
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            // In a real app, you would use these coordinates to fetch local news from an API.
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            // Dummy news for demonstration purposes
+            const dummyNews = [
+                "⚠️ Cyclone Warning Issued for Coastal Areas.",
+                "🌧️ Heavy Rains Expected in Punjab. Prepare for Flash Floods.",
+                "🚒 Fire Safety Drill at City Hall Tomorrow.",
+                "🚨 Emergency Preparedness Workshops Scheduled.",
+                "🚧 Road Closures Due to Storm Damage."
+            ];
+            
+            newsList.innerHTML = '';
+            dummyNews.forEach(newsItem => {
+                const li = document.createElement('li');
+                li.textContent = newsItem;
+                newsList.appendChild(li);
+            });
+        }, error => {
+            newsList.innerHTML = '<li>Could not fetch location-based news. Please enable location services.</li>';
+        });
+    } else {
+        newsList.innerHTML = '<li>Geolocation is not supported by your browser.</li>';
+    }
+}
+
+
+window.onload = displaySlogan;
+</script>
+
+</body>
+</html>
